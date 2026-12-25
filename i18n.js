@@ -33,7 +33,7 @@ const topicName=ja=>{if(LANG==='ja')return ja;const w=topicForms(ja,LANG)[0];ret
 const catName=c=>{const e=typeof CATEGORY_I18N!=='undefined'&&CATEGORY_I18N[c];return LANG==='ja'||!e?c:e[LI]};
 
 /* ホームの「日本語 / English / 한국어」。押したら、なまえを覚えてから読みこみ直す */
-const langSwitchHtml=()=>`<div class="langs">${LANGS.map(l=>`<button class="sub ${l===LANG?'on':''}" data-lang="${l}">${LANG_NAMES[l]}</button>`).join('')}</div>`;
+const langSwitchHtml=()=>`<div class="langtabs">${LANGS.map((l,i)=>`<button class="t${i+1} ${l===LANG?'on':''}" data-lang="${l}">${LANG_NAMES[l]}</button>`).join('')}</div>`;
 function langSwitchInit(saveName){
   document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
     const l=b.dataset.lang;if(l===LANG)return;

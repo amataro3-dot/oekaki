@@ -4,13 +4,13 @@
 function home(err){
   if(window.BackGuard)BackGuard.set('home');/* 戻るボタン: 「ホームに戻りますか？」(backguard.js) */
   curKey='';
-  app.innerHTML=`<h1>${tx('🎨 お絵描き伝言ゲーム')}</h1>${langSwitchHtml()}<div class="card">
-<input id="nm" maxlength="8" placeholder="${tx('なまえ')}" value="${esc(me.name)}">
-<button id="mk">${tx('部屋を作る')}</button><hr style="border-color:var(--bd)">
-<input id="cd" inputmode="numeric" maxlength="4" placeholder="${tx('部屋コード(4けた)')}" value="${esc(LS.get('oekaki-room')||'')}">
-<button id="jn" class="sub">${tx('入室する')}</button><div class="err" id="er">${err||''}</div></div><div class="dim">${tx('2〜8人')}</div>
-<div class="about"><h2>${tx("お絵描き伝言ゲーム とは")}</h2><p>${tx("お題を絵だけで次の人へリレーする伝言ゲームです。前の人の絵は10秒しか見られないので、だんだんお題が変わっていきます。最後に全員の絵を再生して、どこで変わったかをみんなで答え合わせ。2〜8人で遊べます。")}</p><p><a href="${sitePath('/howto-oekaki.html')}">${tx('📖 遊び方を見る →')}</a></p></div>
-<p class="dim" style="text-align:center;font-size:13px"><a href="${sitePath('/')}">${tx("Muddy's Games トップ")}</a>・<a href="${sitePath('/privacy.html')}">${tx('プライバシーポリシー')}</a></p>`;
+  app.innerHTML=`${langSwitchHtml()}<h1 class="logo">${PP.doodle()}<b>${TITLE()}</b></h1><p class="tag">${tx('2〜8人')}</p>
+<div class="f"><label for="nm">${tx('なまえ')}</label><span class="uline"><input id="nm" maxlength="8" autocomplete="off" value="${esc(me.name)}">${PP.uline('u1')}</span></div>
+<button id="mk" class="btn main wide mb">${tx('部屋を作る')}</button>
+<div class="f"><span class="uline"><input id="cd" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${tx('部屋コード(4けた)')}" value="${esc(LS.get('oekaki-room')||'')}">${PP.uline('u2')}</span><button id="jn" class="btn sm">${tx('入室する')}</button></div>
+<div class="err ce" id="er">${err||''}</div>
+<div class="paper about"><h2>${tx("お絵描き伝言ゲーム とは")}</h2><p>${tx("お題を絵だけで次の人へリレーする伝言ゲームです。前の人の絵は10秒しか見られないので、だんだんお題が変わっていきます。最後に全員の絵を再生して、どこで変わったかをみんなで答え合わせ。2〜8人で遊べます。")}</p><p><a href="${sitePath('/howto-oekaki.html')}">${tx('📖 遊び方を見る →')}</a></p></div>
+<p class="foot"><a href="${sitePath('/')}">${tx("Muddy's Games トップ")}</a>　<a href="${sitePath('/privacy.html')}">${tx('プライバシーポリシー')}</a></p>`;
   /* 言語の切りかえ: 入力中のなまえを覚えてから読みこみ直す(i18n.js) */
   langSwitchInit(()=>{const v=$('nm').value.trim();if(v)LS.set('oekaki-name',v)});
   $('mk').onclick=()=>enter(null);
@@ -78,7 +78,7 @@ function render(){
   if(key===curKey)return;
   curKey=key;
   if(r.state==='lobby')lobby();else if(r.state==='play')play();else result();
-  app.insertAdjacentHTML('beforeend','<div style="margin-top:22px"><button class="sub" id="lv">'+tx('部屋を出る')+'</button></div>');
+  app.insertAdjacentHTML('beforeend','<div class="bot"><button class="btn xs" id="lv">'+tx('部屋を出る')+'</button></div>');
   $('lv').onclick=()=>leave();
   /* 戻るボタン: ゲーム中は「ゲームをやめますか？」、ロビー・結果は「ルームから出ますか？」。はいで部屋を出る */
   if(window.BackGuard)BackGuard.set(r.state==='play'?'game':'room',()=>leave(true));}
@@ -86,10 +86,10 @@ function render(){
 /* ロビー画面(ホストはジャンルを選んで開始、✕で退出させる) */
 function lobby(){
   const p=plist(),h=isHost();
-  app.innerHTML=`<h1>${tx('ロビー')}</h1><div class="card"><div class="dim">${tx('部屋コード')}</div><div class="code">${ref.key}</div>
-<div>${p.map(([id,v])=>`<span class="pl ${id===me.id?'me':''}">${esc(v.name)}${h&&id!==me.id?` <b class="kk" data-id="${id}">✕</b>`:''}</span>`).join('')}</div><div class="dim">${tx('{n}/8人',{n:p.length})}</div></div>
-${h?`<div class="card">${tx('お題ジャンル')}<select id="cat">${['すべて',...Object.keys(T)].map(c=>`<option value="${esc(c)}" ${c===room.category?'selected':''}>${esc(catName(c))}</option>`).join('')}</select>
-<button id="st" ${p.length<2?'disabled':''}>${tx('ゲーム開始')}</button></div>`:`<div class="card">${tx('ジャンル：')}${esc(catName(room.category))}<br><span class="dim">${tx('ホストの開始を待っています…')}</span></div>`}`;
+  app.innerHTML=`<div class="lobby"><div class="hd"><span class="lg">${TITLE()}</span><div class="code">${tx('部屋コード')}<b>${ref.key}</b></div></div>
+<div class="paper lined mem"><div class="mh">${tx('{n}/8人',{n:p.length})}</div>${p.map(([id,v],i)=>`<div class="p">${PP.seal(pcol(id),v.name)}<span class="n ${id===me.id?'me':''}">${esc(v.name)}</span>${i===0?PP.crown:''}${h&&id!==me.id?`<button class="kk" data-id="${id}">✕</button>`:''}</div>`).join('')}</div>
+${h?`<div class="setb">${PP.rectSvg('#8a93a6',1.6,'#fffef8','5 4','set')}<div class="dim">${tx('お題ジャンル')}</div><span class="uline"><select id="cat">${['すべて',...Object.keys(T)].map(c=>`<option value="${esc(c)}" ${c===room.category?'selected':''}>${esc(catName(c))}</option>`).join('')}</select>${PP.uline('u3')}</span>
+<button id="st" class="btn main wide" ${p.length<2?'disabled':''}>${tx('ゲーム開始')}</button></div>`:`<div class="wait">${tx('ジャンル：')}${esc(catName(room.category))}<br><span class="dim">${tx('ホストの開始を待っています…')}</span></div>`}</div>`;
   if(h){
     $('cat').onchange=e=>ref.update({category:e.target.value});
     $('st').onclick=start;

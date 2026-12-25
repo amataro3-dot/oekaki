@@ -1,32 +1,32 @@
 /* ===== ゲーム: 描く・見る・答える、場面を進める、時間切れ ===== */
 
 /* 残り時間のバーと秒数 */
-function timerHtml(){return`<div class="bar"><i id="bar"></i></div><div class="big" id="sec"></div>`}
+function timerHtml(){return`<div class="tm"><div class="bar"><i id="bar"></i>${PP.rectSvg(PP.INK,1.6,'none','','bar')}</div><div id="sec"></div></div>`}
 
 /* ゲーム中の画面(自分の番なら 描く/見る/答える、ほかの人の番なら待つ) */
 function play(){
   const r=room,n=r.order.length,act=r.order[r.step],mine=act===me.id;
   locked=false;
-  const prog=`<div class="dim">${tx('{n}/{m}人目',{n:r.step+1,m:n})}</div>`;
+  const prog=`<div class="hd"><span class="lg">${TITLE()}</span><span class="turn">${tx('{n}/{m}人目',{n:`<b>${r.step+1}</b>`,m:n})}</span></div>`;
   /* ほかの人の番 */
-  if(!mine){app.innerHTML=`${prog}<div class="card"><div class="big">${tx('{n}が',{n:SAN(esc(nameOf(act)))})}<br>${r.sub==='draw'?tx('描いています ✏️'):r.sub==='view'?tx('絵を見ています 👀'):tx('答えを考えています 🤔')}</div>${timerHtml()}</div>
-<div>${r.order.map((id,i)=>`<span class="pl ${i===r.step?'me':''}">${esc(nameOf(id))}${r.left&&r.left[id]?tx('(退出)'):''}</span>`).join('→')}</div>`;return}
+  if(!mine){app.innerHTML=`${prog}<div class="paper waitp"><p>${tx('{n}が',{n:SAN(esc(nameOf(act)))})}<br>${r.sub==='draw'?tx('描いています ✏️').replace(/ ?✏️/,''):r.sub==='view'?tx('絵を見ています 👀'):tx('答えを考えています 🤔')}</p>${r.sub==='draw'?PP.pencil:''}${timerHtml()}</div>
+<div class="relay">${r.order.map((id,i)=>`<span class="p ${i===r.step?'on':''}">${PP.seal(pcol(id),nameOf(id))}${esc(nameOf(id))}${r.left&&r.left[id]?tx('(退出)'):''}</span>`).join('<span class="ar">→</span>')}</div>`;return}
   /* 描く */
   if(r.sub==='draw'){
     strokes=[];
-    app.innerHTML=`${prog}${r.step===0?`<div class="card">${tx('お題')}<div class="big">${esc(topicName(r.topic))}</div></div>`:'<div class="card">'+tx('見た絵を思い出して描こう！')+'</div>'}${timerHtml()}
-<canvas id="cv" width="300" height="300"></canvas><div id="tl"></div>
-<button id="un" class="sub">${tx('1つ戻す')}</button><button id="cl" class="sub">${tx('全部消す')}</button><button id="dn">${tx('完了')}</button>`;
+    app.innerHTML=`${prog}${r.step===0?`<div class="odai">${tx('お題')}<b>${esc(topicName(r.topic))}</b></div>`:'<div class="odai s">'+tx('見た絵を思い出して描こう！')+'</div>'}${timerHtml()}
+<div class="sheet"><canvas id="cv" width="300" height="300"></canvas></div><div id="tl"></div>
+<div class="acts"><button id="un" class="btn">${tx('1つ戻す')}</button><button id="cl" class="btn">${tx('全部消す')}</button><button id="dn" class="btn main">${tx('完了')}</button></div>`;
     setupCanvas();
     $('dn').onclick=done}
   /* 前の人の絵を見る */
   else if(r.sub==='view'){
-    app.innerHTML=`${prog}<div class="card">${r.drawings&&r.drawings[r.step-1]?tx('前の人の絵を見て！'):(r.left&&r.left[r.order[r.step-1]]?tx('前の人が抜けたので絵がありません'):tx('前の人の絵が届きませんでした'))}</div>${timerHtml()}<canvas id="cv" width="300" height="300"></canvas><button id="dn">${tx('わかった！')}</button>`;
+    app.innerHTML=`${prog}<div class="odai s">${r.drawings&&r.drawings[r.step-1]?tx('前の人の絵を見て！'):(r.left&&r.left[r.order[r.step-1]]?tx('前の人が抜けたので絵がありません'):tx('前の人の絵が届きませんでした'))}</div>${timerHtml()}<div class="sheet"><canvas id="cv" width="300" height="300"></canvas></div><button id="dn" class="btn main wide" style="margin-top:12px">${tx('わかった！')}</button>`;
     paint($('cv'),fin(load(r.drawings&&r.drawings[r.step-1]).l));
     $('dn').onclick=done}
   /* 最後の人が答える */
   else{
-    app.innerHTML=`${prog}<div class="card">${tx('お題は何でしょう？')}<input id="ans" placeholder="${tx('答えを入力')}" autocomplete="off"><button id="dn">${tx('答える')}</button><div class="dim" style="font-size:13px">${tx('日本語・English・한국어 のどれで答えてもOK')}</div></div>${timerHtml()}`;
+    app.innerHTML=`${prog}<div class="paper ansp"><h2>${tx('お題は何でしょう？')}</h2><span class="uline" style="display:block"><input id="ans" placeholder="${tx('答えを入力')}" autocomplete="off">${PP.uline('ua')}</span><button id="dn" class="btn main wide">${tx('答える')}</button><div class="dim ce">${tx('日本語・English・한국어 のどれで答えてもOK')}</div></div><div style="height:12px"></div>${timerHtml()}`;
     $('dn').onclick=done;
     $('ans').onkeydown=e=>{if(e.key==='Enter')done()}}}
 

@@ -48,4 +48,7 @@ const now=()=>Date.now()+off;
 /* 部屋の人(入った順)、ホストか(いちばん先に入った人)、名前 */
 const plist=()=>Object.entries(room.players||{}).sort((a,b)=>(a[1].joined||0)-(b[1].joined||0));
 const isHost=()=>{const p=plist();return p.length&&p[0][0]===me.id};
+/* 人の色(入った順)と、題名(絵文字なし) */
+const pcol=id=>{const i=plist().findIndex(p=>p[0]===id);return i<0?PP.GRAY:PP.COLORS[i%8]};
+const TITLE=()=>tx('🎨 お絵描き伝言ゲーム').replace(/^🎨 /,'');
 const nameOf=id=>(room.names&&room.names[id])||(room.players&&room.players[id]&&room.players[id].name)||'？';

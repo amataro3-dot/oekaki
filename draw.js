@@ -33,9 +33,11 @@ function setupCanvas(){
   let cur=null,col='#222',w=4;
   clear(c);strokes=[];log=[];t0=Date.now();
   const cols=['#222','#e11d48','#2563eb','#16a34a','#f59e0b','#fff'];
-  $('tl').innerHTML=cols.map(k=>`<button class="sw ${k===col?'on':''}" data-c="${k}" style="background:${k}"></button>`).join('')+
-`<button class="sub" data-w="3">${tx('細')}</button><button class="sub" data-w="8">${tx('太')}</button>`;
-  $('tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){col=b.dataset.c;$('tl').querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s===b))}if(b.dataset.w)w=+b.dataset.w};
+  /* 色はクレヨンの丸、選んでいるものを手描きの丸で囲む */
+  const blob=k=>{PP.sd('sw'+k);return`<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17,5Q29,4 29.500,16T18,29.500T4.500,18T17,5Z" fill="${k}" stroke="${PP.INK}" stroke-width="1.6"/></svg>`};
+  $('tl').innerHTML=cols.map(k=>`<button class="sw ${k===col?'on':''}" data-c="${k}">${blob(k)}${PP.ring(PP.MAIN,'s'+k,2.6)}</button>`).join('')+
+`<span class="sep"></span><button class="wd on" data-w="3">${tx('細')}${PP.ring(PP.MAIN,'w3',2.4)}</button><button class="wd" data-w="8">${tx('太')}${PP.ring(PP.MAIN,'w8',2.4)}</button>`;
+  $('tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const on=q=>$('tl').querySelectorAll(q).forEach(s=>s.classList.toggle('on',s===b));if(b.dataset.c){col=b.dataset.c;on('.sw')}if(b.dataset.w){w=+b.dataset.w;on('.wd')}};
   /* 画面の位置を、絵の 300×300 の位置に直す */
   const pos=e=>{const b=c.getBoundingClientRect();return[Math.round((e.clientX-b.left)*300/b.width),Math.round((e.clientY-b.top)*300/b.height)]};
   /* 白(消しゴム)は太めにする */
