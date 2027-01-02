@@ -16,6 +16,21 @@ function home(err){
   $('mk').onclick=()=>enter(null);
   $('jn').onclick=()=>enter($('cd').value.trim());}
 
+/* 回線が切れたときの予約(v=8)。ロビーでは自分を消す。ゲーム中は消さずに、切れた時刻(off)だけ書く(同じ名前で戻れるように) */
+let conn=false;
+function presence(){
+  const p=ref.child('players/'+me.id),k=room.state==='lobby'?'L':'G';
+  if(odSet!==k){odSet=k;p.onDisconnect().cancel();
+    if(k==='L')p.onDisconnect().remove();else p.child('off').onDisconnect().set(firebase.database.ServerValue.TIMESTAMP)}
+  if(conn&&room.players[me.id].off)p.child('off').remove().catch(()=>{})}
+/* つながり直したら、予約をし直す(firebase.js から呼ぶ) */
+function onConn(c){conn=c;if(!c){odSet=false;return}if(ref&&room&&room.players&&room.players[me.id])presence()}
+/* ゲーム中にページを閉じた人がロビーに残っていたら、60秒たってからホストが消す */
+setInterval(()=>{
+  if(!ref||!room||!(room.players&&room.players[me.id]))return;
+  if(room.state==='lobby'&&isHost())plist().forEach(([id,p])=>{if(id!==me.id&&lost(p))ref.child('players/'+id).remove().catch(()=>{})});
+  else if(room.state==='result')render()},2000);
+
 /* 部屋から離れたあとの片づけ */
 function cleanup(){
   try{ref.off()}catch(e){}
@@ -65,9 +80,7 @@ async function enter(code){
       room=s.val();
       if(!room){cleanup();return home(tx('部屋が閉じました'))}
       if(!(room.players&&room.players[me.id])){const k=room.kicked&&room.kicked[me.id];cleanup();return home(k?tx('退出させられました'):tx('部屋から外れました'))}
-      /* ロビーにいる間だけ、回線が切れたら自分を消す */
-      if(room.state==='lobby'&&!odSet){ref.child('players/'+me.id).onDisconnect().remove();odSet=true}
-      if(room.state!=='lobby'&&odSet){ref.child('players/'+me.id).onDisconnect().cancel();odSet=false}
+      presence();
       render();});
   }catch(e){$('er').textContent=tx('接続エラー: ')+e.message}}
 

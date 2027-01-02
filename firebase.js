@@ -10,6 +10,7 @@ else{
   try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider('6LfFffwtAAAAAKMoDAtqJDlgLK720RWBuBENti2t'),true)}catch(e){console.warn('App Check',e)}
   db=firebase.database();
   db.ref('.info/serverTimeOffset').on('value',s=>off=s.val()||0);
+  db.ref('.info/connected').on('value',s=>onConn(s.val()===true));
   /* 見えない匿名ログイン。ログインのID(uid)を、そのままプレイヤーのIDにする(ルールで「自分の場所しか書けない」をチェックするため) */
   app.innerHTML='<h1 class="logo">'+PP.doodle()+'<b>'+TITLE()+'</b></h1><p class="tag">'+tx('接続中…')+'</p>';
   /* ログインが終わったら(だめでも、8秒たったら)ホーム画面へ */
